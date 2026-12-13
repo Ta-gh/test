@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тест: Безопасность современных ОС</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#1e293b; --accent:#38bdf8; --ok:#22c55e;
+    --bad:#ef4444; --text:#e2e8f0; --muted:#94a3b8;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:'Segoe UI', system-ui, sans-serif;
+    background:linear-gradient(135deg,#0f172a,#1e293b);
+    color:var(--text); min-height:100vh; padding:24px 16px;
+  }
+  .container{max-width:900px; margin:0 auto;}
+  header{text-align:center; margin-bottom:28px;}
+  header h1{font-size:1.9rem; margin-bottom:8px;}
+  header p{color:var(--muted);}
+  .card{
+    background:var(--card); border-radius:16px; padding:24px;
+    margin-bottom:20px; box-shadow:0 8px 24px rgba(0,0,0,.35);
+    border:1px solid rgba(255,255,255,.06);
+  }
+  .q-title{font-weight:600; margin-bottom:14px; font-size:1.05rem; line-height:1.4;}
+  .q-num{color:var(--accent); margin-right:6px;}
+  label.option{
+    display:flex; align-items:flex-start; gap:10px;
+    padding:10px 12px; border-radius:10px; cursor:pointer;
+    transition:background .15s; margin-bottom:6px;
+  }
+  label.option:hover{background:rgba(56,189,248,.08);}
+  input[type=radio]{margin-top:3px; accent-color:var(--accent);}
+  .match-row{display:flex; gap:10px; align-items:center; margin-bottom:10px; flex-wrap:wrap;}
+  .match-row span{flex:1; min-width:180px;}
+  select{
+    background:#0f172a; color:var(--text); border:1px solid #334155;
+    border-radius:8px; padding:8px 10px; font-size:.95rem;
+  }
+  textarea{
+    width:100%; min-height:90px; background:#0f172a; color:var(--text);
+    border:1px solid #334155; border-radius:10px; padding:12px;
+    font-family:inherit; font-size:.95rem; resize:vertical;
+  }
+  .section-label{
+    display:inline-block; background:rgba(56,189,248,.15); color:var(--accent);
+    padding:4px 12px; border-radius:999px; font-size:.8rem;
+    font-weight:600; margin-bottom:14px; text-transform:uppercase; letter-spacing:.5px;
+  }
+  .btn{
+    display:block; width:100%; padding:16px; border:none; border-radius:12px;
+    background:linear-gradient(90deg,#38bdf8,#6366f1); color:#fff;
+    font-size:1.1rem; font-weight:700; cursor:pointer;
+    transition:transform .15s, opacity .15s; margin-bottom: 12px;
+  }
+  .btn:hover{transform:translateY(-2px); opacity:.95;}
+  .btn:disabled{opacity:.5; cursor:not-allowed; transform:none;}
+  .result{display:none;}
+  .result.show{display:block;}
+  .score-big{font-size:2.6rem; font-weight:800; text-align:center;}
+  .score-sub{text-align:center; color:var(--muted); margin-bottom:18px;}
+  .verdict{
+    text-align:center; font-size:1.2rem; font-weight:700;
+    padding:12px; border-radius:10px; margin-bottom:18px;
+  }
+  .verdict.ok{background:rgba(34,197,94,.15); color:var(--ok);}
+  .verdict.mid{background:rgba(250,204,21,.15); color:#facc15;}
+  .verdict.bad{background:rgba(239,68,68,.15); color:var(--bad);}
+  .review-item{
+    border-left:3px solid var(--bad); padding:10px 14px; margin-bottom:10px;
+    background:rgba(239,68,68,.06); border-radius:0 8px 8px 0;
+  }
+  .review-item.correct{border-color:var(--ok); background:rgba(34,197,94,.06);}
+  .review-item .r-q{font-weight:600; margin-bottom:4px;}
+  .review-item .r-a{font-size:.92rem; color:var(--muted);}
+  .review-item .r-a b{color:var(--text);}
+  .input-field {
+    width: 100%; background:#0f172a; color:var(--text);
+    border:1px solid #334155; border-radius:10px; padding:12px;
+    font-size:.95rem; font-family: inherit;
+  }
+  .input-field:focus { outline: none; border-color: var(--accent); }
+  @media(max-width:600px){ header h1{font-size:1.4rem;} .card{padding:18px;} }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>🛡️ Безопасность современных операционных систем</h1>
+    <p>Тест для проверки знаний</p>
+  </header>
+
+  <form id="testForm" onsubmit="event.preventDefault();">
+    <!-- Данные студента -->
+    <div class="card">
+      <div class="section-label">Данные студента</div>
+      <div style="display:grid; gap:12px;">
+        <input type="text" id="studentName" class="input-field" placeholder="Фамилия и инициалы (напр. Иванов А.С.) *" required>
+        <input type="text" id="studentGroup" class="input-field" placeholder="Номер группы *" required>
+      </div>
+      <div id="timer" style="margin-top:14px; font-weight:700; color:var(--accent);">⏱ Осталось: 20:00</div>
+    </div>
+
+    <!-- Часть А -->
+    <div class="card">
+      <div class="section-label">Часть А — выбор ответа</div>
+      <div id="partA"></div>
+    </div>
+
+    <!-- Часть Б -->
+    <div class="card">
+      <div class="section-label">Часть Б — соответствие</div>
+      <div id="partB"></div>
+    </div>
+
+    <!-- Часть В -->
+    <div class="card">
+      <div class="section-label">Часть В — открытые вопросы</div>
+      <div id="partC"></div>
+    </div>
+
+    <!-- Кейсы -->
+    <div class="card">
+      <div class="section-label">Кейсы (решение письменно)</div>
+      <div id="partD"></div>
+    </div>
+
+    <button type="button" class="btn" id="checkBtn">✅ Отправить результаты</button>
+  </form>
+
+  <!-- Результаты -->
+  <div class="card result" id="resultCard">
+    <div class="score-big" id="scoreBig">0 / 0</div>
+    <div class="score-sub" id="scoreSub"></div>
+    <div class="verdict" id="verdict"></div>
+    <div id="review"></div>
+    <button type="button" class="btn" id="restartBtn" style="margin-top:18px;">🔄 Пройти заново</button>
+  </div>
+</div>
+
+<script>
+// =========================================================
+// ВСТАВЬТЕ СЮДА ВАШ URL ИЗ GOOGLE APPS SCRIPT
+// Если вы ещё не делали Apps Script, оставьте как есть — 
+// тест покажет только предупреждение, но не сломается.
+const API_URL = 'https://script.google.com/macros/s/AKfycbxNFvFj7n-XaIlFOoQktQ8Q0aJDCr4-kWGX8CGXK6axO21SARhfpGjObHKlIQ7q21xl/exec';
+// =========================================================
+
+const TEST_DURATION_SEC = 20 * 60; // 20 минут
+
+/* ============ ДАННЫЕ ТЕСТА ============ */
+const partA = [
+  { q: "Что из перечисленного не является угрозой безопасности ОС?",
+    options: ["Программа-вымогатель, шифрующая файлы","Фишинговая страница, крадущая пароль","Дефрагментация жёсткого диска","Эксплойт, использующий уязвимость системы"] },
+  { q: "Для чего нужно разделение прав пользователя и администратора?",
+    options: ["Чтобы ускорить работу системы","Чтобы вирусы, запущенные от обычного пользователя, не могли менять системные файлы","Чтобы уменьшить размер операционной системы","Чтобы автоматически удалять все программы"] },
+  { q: "Что такое «песочница» (sandbox) в контексте ОС?",
+    options: ["Антивирусная база данных","Ограниченная среда, в которой приложение не может читать чужие данные и менять систему","Резервная копия системы","Способ шифрования диска"] },
+  { q: "Зачем современные ОС требуют регулярно устанавливать обновления безопасности?",
+    options: ["Чтобы закрывать найденные уязвимости патчами","Чтобы увеличить объём диска","Чтобы изменить внешний вид системы","Чтобы отключить антивирус"] },
+  { q: "Что такое TPM?",
+    options: ["Программа для монтажа видео","Аппаратный модуль безопасности для защиты информации","Тип файловой системы","Протокол передачи данных по сети"] },
+  { q: "Какая функция Windows предупреждает о подозрительных сайтах и файлах перед открытием?",
+    options: ["BitLocker","UAC","SmartScreen","Windows Sandbox"] },
+  { q: "Что делает контроль учётных записей (UAC) в Windows?",
+    options: ["Шифрует диск","Спрашивает подтверждение, когда программа пытается изменить систему","Проверяет сайты на фишинг","Создаёт резервные копии"] },
+  { q: "Что означает буква «x» в правах доступа Linux (например, rwx)?",
+    options: ["Чтение","Запись","Исполнение","Удаление"] },
+  { q: "Какой механизм расширенной защиты Linux разработан NSA и задаёт строгие правила для приложений?",
+    options: ["AppArmor","SELinux","GRUB","systemd"] },
+  { q: "В чём главное преимущество открытого исходного кода Linux для безопасности?",
+    options: ["Система работает быстрее","Любой разработчик может проверить код и быстро найти/исправить уязвимости","В Linux нет вирусов","Linux не требует обновлений"] }
+];
+
+const partB = {
+  q: "Соотнесите механизм защиты и его описание:",
+  items: [
+    { left: "BitLocker" },
+    { left: "Microsoft Defender" },
+    { left: "Песочница" },
+    { left: "SmartScreen" }
+  ],
+  choices: [
+    "Изоляция приложения в ограниченной среде",
+    "Шифрование диска",
+    "Встроенный антивирус",
+    "Проверка сайтов и файлов перед открытием"
+  ]
+};
+
+const partC = [
+  { q: "Объясните, почему наличие антивируса в ОС не отменяет необходимости соблюдать правила безопасности самим пользователем. Приведите два примера." },
+  { q: "В таблице прав Linux дана запись rw-r--r--. Кто и какие действия может выполнять с файлом? Может ли владелец исполнять этот файл?" }
+];
+
+const cases = [
+  { title: "Кейс 1. «Странное вложение»",
+    text: "Сотрудник офиса получает письмо якобы от бухгалтерии: «Срочно откройте вложение — счёт на оплату». Он скачивает файл «Счёт.pdf.exe» и запускает его. Программа пытается изменить системные файлы Windows, но получает отказ, а затем запрос UAC.",
+    questions: "1) Какие угрозы здесь присутствуют? Назовите минимум две.\n2) Почему попытка изменить системные файлы провалилась?\n3) Что произойдёт, если сотрудник нажмёт «Да» в окне UAC?\n4) Какие две рекомендации вы дадите сотруднику и компании?" },
+  { title: "Кейс 2. «Украденный ноутбук»",
+    text: "У студента украли ноутбук с курсовой работой, фотографиями и сохранёнными паролями. Диск был зашифрован с помощью BitLocker, но на рабочем столе лежал файл «пароли.txt».",
+    questions: "1) Какие данные злоумышленник не сможет прочитать и почему?\n2) Почему хранение паролей в текстовом файле сводит на нет часть защиты?\n3) Что нужно было сделать иначе для защиты учётных данных?\n4) Какие ещё механизмы входа (кроме пароля) могли бы усилить защиту?" },
+  { title: "Кейс 3. «Вредоносное приложение из магазина»",
+    text: "Пользователь Android скачал приложение-«фонарик» из стороннего магазина. Приложение запросило доступ к контактам, микрофону и файлам, а затем попыталось прочитать данные других приложений.",
+    questions: "1) Какие механизмы ОС должны были ограничить действия приложения?\n2) Почему установка из официального магазина (Google Play) снижает риск?\n3) Что должно насторожить пользователя в запросах приложения?\n4) Какие действия предпринять, если приложение уже установлено?" },
+  { title: "Кейс 4. «Сервер на Linux»",
+    text: "Администратор выложил файл конфигурации веб-сервера с правами rw-rw-rw-. Кроме того, он отключил SELinux, потому что «с ним ничего не работает».",
+    questions: "1) Чем опасны права rw-rw-rw- для конфигурационного файла?\n2) Какие права были бы разумны и почему?\n3) Чем рискованно отключение SELinux?\n4) Как SELinux/AppArmor могли бы помочь, даже если бы права были настроены неверно?" }
+];
+
+/* ============ РЕНДЕР ============ */
+const form = document.getElementById('testForm');
+const partAEl = document.getElementById('partA');
+const partBEl = document.getElementById('partB');
+const partCEl = document.getElementById('partC');
+const partDEl = document.getElementById('partD');
+
+partA.forEach((item, i) => {
+  const div = document.createElement('div');
+  div.style.marginBottom = '22px';
+  div.innerHTML = `<div class="q-title"><span class="q-num">${i+1}.</span>${item.q}</div>`;
+  item.options.forEach((opt, j) => {
+    const label = document.createElement('label');
+    label.className = 'option';
+    label.innerHTML = `<input type="radio" name="q${i}" value="${j}"><span>${opt}</span>`;
+    div.appendChild(label);
+  });
+  partAEl.appendChild(div);
+});
+
+partBEl.innerHTML = `<div class="q-title"><span class="q-num">11.</span>${partB.q}</div>`;
+partB.items.forEach((item, i) => {
+  const row = document.createElement('div');
+  row.className = 'match-row';
+  const opts = partB.choices.map((c, j) => `<option value="${j}">${c}</option>`).join('');
+  row.innerHTML = `<span><b>${item.left}</b> —</span>
+    <select name="b${i}"><option value="">— выберите —</option>${opts}</select>`;
+  partBEl.appendChild(row);
+});
+
+partC.forEach((item, i) => {
+  const div = document.createElement('div');
+  div.style.marginBottom = '22px';
+  div.innerHTML = `<div class="q-title"><span class="q-num">${12+i}.</span>${item.q}</div>
+    <textarea name="c${i}" placeholder="Ваш ответ..."></textarea>`;
+  partCEl.appendChild(div);
+});
+
+cases.forEach((item, i) => {
+  const div = document.createElement('div');
+  div.style.marginBottom = '22px';
+  div.innerHTML = `<div class="q-title"><span class="q-num">${14+i}.</span>${item.title}</div>
+    <p style="color:var(--muted); font-size:.92rem; margin-bottom:8px;">${item.text}</p>
+    <p style="font-size:.92rem; margin-bottom:8px; white-space:pre-line;">${item.questions}</p>
+    <textarea name="d${i}" placeholder="Ваше решение..."></textarea>`;
+  partDEl.appendChild(div);
+});
+
+/* ============ ТАЙМЕР ============ */
+let startTime = Date.now();
+let timeLeft = TEST_DURATION_SEC;
+let timerId = null;
+
+const timerEl = document.getElementById('timer');
+function fmt(s){ const m = Math.floor(s/60), sec = s%60; return `${m}:${sec.toString().padStart(2,'0')}`; }
+
+function tick(){
+  timeLeft--;
+  timerEl.textContent = '⏱ Осталось: ' + fmt(Math.max(timeLeft,0));
+  if (timeLeft <= 0) {
+    clearInterval(timerId);
+    timerEl.textContent = '⏱ Время вышло — отправляем ответы...';
+    checkTest(true);
+  }
+}
+timerId = setInterval(tick, 1000);
+
+/* ============ ОТПРАВКА ============ */
+const checkBtn = document.getElementById('checkBtn');
+const resultCard = document.getElementById('resultCard');
+const review = document.getElementById('review');
+const scoreBig = document.getElementById('scoreBig');
+const scoreSub = document.getElementById('scoreSub');
+const verdict = document.getElementById('verdict');
+
+async function checkTest(autoSubmit = false) {
+  const name  = document.getElementById('studentName').value.trim();
+  const group = document.getElementById('studentGroup').value.trim();
+
+  if (!autoSubmit && (!name || !group)) {
+    alert('Пожалуйста, заполните ФИО и Группу перед отправкой.');
+    return;
+  }
+
+  const answersA = [];
+  for (let i = 0; i < partA.length; i++) {
+    const sel = document.querySelector(`input[name="q${i}"]:checked`);
+    answersA.push(sel ? parseInt(sel.value) : -1);
+  }
+  const answersB = [];
+  for (let i = 0; i < partB.items.length; i++) {
+    const sel = document.querySelector(`select[name="b${i}"]`);
+    answersB.push(sel && sel.value !== '' ? parseInt(sel.value) : -1);
+  }
+
+  const durationSec = Math.round((Date.now() - startTime) / 1000);
+
+  // Если URL не вставлен, выводим предупреждение (для локальной проверки)
+  if (API_URL.includes('ВСТАВЬТЕ')) {
+    alert('Внимание! Вы не указали API_URL в коде. Ответы не будут отправлены в таблицу.');
+    checkBtn.disabled = false;
+    return;
+  }
+
+  checkBtn.disabled = true;
+  checkBtn.textContent = '⏳ Отправка данных...';
+
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ name, group, answersA, answersB, durationSec })
+    });
+    const data = await res.json();
+
+    if (!data.ok) {
+      alert(data.error || 'Ошибка отправки');
+      checkBtn.disabled = false;
+      checkBtn.textContent = '✅ Отправить результаты';
+      return;
+    }
+
+    clearInterval(timerId);
+
+    scoreBig.textContent = `${data.total} / ${data.maxA + data.maxB}`;
+    scoreSub.textContent = `Часть А: ${data.scoreA} из ${data.maxA} • Часть Б: ${data.scoreB} из ${data.maxB}`;
+    verdict.className = 'verdict ' + (data.total >= 10 ? 'ok' : data.total >= 6 ? 'mid' : 'bad');
+    verdict.textContent = data.total >= 10 ? 'Отлично! Тест сдан.' :
+                          data.total >= 6 ? 'Неплохо, но есть ошибки.' : 'Стоит повторить материал.';
+
+    review.innerHTML = `<div class="review-item correct">
+      <div class="r-q">Ответы отправлены преподавателю</div>
+      <div class="r-a">ФИО: <b>${name}</b><br>Группа: <b>${group}</b><br>
+      Время: <b>${fmt(durationSec)}</b><br>
+      Открытые вопросы и кейсы проверяются преподавателем отдельно.</div></div>`;
+
+    resultCard.classList.add('show');
+    resultCard.scrollIntoView({behavior:'smooth'});
+  } catch (err) {
+    alert('Не удалось отправить: ' + err.message);
+    checkBtn.disabled = false;
+    checkBtn.textContent = '✅ Отправить результаты';
+  }
+}
+
+checkBtn.addEventListener('click', () => checkTest(false));
+document.getElementById('restartBtn').addEventListener('click', () => location.reload());
+</script>
+</body>
+</html>
